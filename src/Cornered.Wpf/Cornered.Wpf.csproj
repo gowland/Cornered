@@ -1,0 +1,26 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <ProjectReference Include="..\Cornered.Engine\Cornered.Engine.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="DynamicData" Version="9.5.0" />
+    <PackageReference Include="ReactiveUI.WPF" Version="26.0.1" />
+  </ItemGroup>
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <UseWPF>true</UseWPF>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- Weights produced by the Cornered.Training evolve command; used by "Evolved" seats. -->
+    <Content Include="..\..\weights\evolved.json" Link="weights\evolved.json" CopyToOutputDirectory="PreserveNewest"
+             Condition="Exists('..\..\weights\evolved.json')" />
+  </ItemGroup>
+
+</Project>

@@ -1,0 +1,10 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Cornered.Engine/Cornered.Engine.csproj" />
+    <Project Path="src/Cornered.Training/Cornered.Training.csproj" />
+    <Project Path="src/Cornered.Wpf/Cornered.Wpf.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Cornered.Tests/Cornered.Tests.csproj" />
+  </Folder>
+</Solution>
