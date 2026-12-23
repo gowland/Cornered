@@ -8,9 +8,29 @@
                      Background="#111827" Foreground="{StaticResource Ink}"
                      FontFamily="Segoe UI" FontSize="14" WindowStartupLocation="CenterScreen">
     <Window.Resources>
+        <DataTemplate x:Key="StrengthIcon">
+            <Viewbox Width="18" Height="18">
+                <Canvas Width="20" Height="20">
+                    <Path x:Name="Shape" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
+                          StrokeThickness="1.8" StrokeLineJoin="Round" StrokeStartLineCap="Round" StrokeEndLineCap="Round" />
+                </Canvas>
+            </Viewbox>
+            <DataTemplate.Triggers>
+                <DataTrigger Binding="{Binding}" Value="1">
+                    <Setter TargetName="Shape" Property="Data" Value="M 2,12 L 4,6 L 9,3 L 15,4 L 18,9 L 17,15 L 12,18 L 5,17 Z M 5,10 L 8,7 L 12,7" />
+                </DataTrigger>
+                <DataTrigger Binding="{Binding}" Value="2">
+                    <Setter TargetName="Shape" Property="Data" Value="M 4,2 L 12,2 L 16,6 L 16,18 L 4,18 Z M 12,2 L 12,6 L 16,6 M 7,10 L 13,10 M 7,13 L 13,13" />
+                </DataTrigger>
+                <DataTrigger Binding="{Binding}" Value="3">
+                    <Setter TargetName="Shape" Property="Data" Value="M 7,14 A 2.5,2.5 0 1 1 2,14 A 2.5,2.5 0 1 1 7,14 M 7,6 A 2.5,2.5 0 1 1 2,6 A 2.5,2.5 0 1 1 7,6 M 6.5,12.5 L 17,3 M 6.5,7.5 L 17,17" />
+                </DataTrigger>
+            </DataTemplate.Triggers>
+        </DataTemplate>
+
         <!-- One intersection: an empty dot (glowing when playable), a flag or a regular token. -->
         <DataTemplate x:Key="PointTemplate" DataType="{x:Type vm:PointItem}">
-            <Button Width="34" Height="34" Margin="-17,-17,0,0" Focusable="False" ToolTip="{Binding Hint}"
+            <Button Width="34" Height="34" Margin="-17,-17,0,0" Focusable="False" Foreground="White" ToolTip="{Binding Hint}"
                     ToolTipService.InitialShowDelay="250"
                     Command="{Binding DataContext.SelectPointCommand, RelativeSource={RelativeSource AncestorType=Window}}"
                     CommandParameter="{Binding}">
@@ -23,15 +43,14 @@
                             <Path x:Name="Flag" Data="M 0,0 L 24,0 L 18,9 L 24,18 L 0,18 Z" Fill="{Binding Color}"
                                   Stroke="White" StrokeThickness="2" Visibility="Collapsed"
                                   HorizontalAlignment="Center" VerticalAlignment="Center" />
-                            <TextBlock x:Name="Label" Text="{Binding Label}" Foreground="White" FontWeight="Bold"
-                                       FontSize="16" HorizontalAlignment="Center" VerticalAlignment="Center"
-                                       Visibility="Collapsed" />
+                            <ContentControl x:Name="Icon" Content="{Binding Value}" ContentTemplate="{StaticResource StrengthIcon}"
+                                            HorizontalAlignment="Center" VerticalAlignment="Center" Visibility="Collapsed" />
                         </Grid>
                         <ControlTemplate.Triggers>
                             <DataTrigger Binding="{Binding Kind}" Value="{x:Static vm:PointKind.Regular}">
                                 <Setter TargetName="Dot" Property="Visibility" Value="Collapsed" />
                                 <Setter TargetName="Token" Property="Visibility" Value="Visible" />
-                                <Setter TargetName="Label" Property="Visibility" Value="Visible" />
+                                <Setter TargetName="Icon" Property="Visibility" Value="Visible" />
                             </DataTrigger>
                             <DataTrigger Binding="{Binding Kind}" Value="{x:Static vm:PointKind.Flag}">
                                 <Setter TargetName="Dot" Property="Visibility" Value="Collapsed" />
@@ -171,7 +190,8 @@
                             <ItemsControl.ItemTemplate>
                                 <DataTemplate DataType="{x:Type vm:ValueOption}">
                                     <Button x:Name="ValueButton" Style="{StaticResource ActionButton}" Width="52"
-                                            FontSize="17" FontWeight="Bold" Content="{Binding Value}"
+                                            Content="{Binding Value}" ContentTemplate="{StaticResource StrengthIcon}"
+                                            ToolTip="{Binding Name}" AutomationProperties.Name="{Binding Name}"
                                             IsEnabled="{Binding IsAvailable}"
                                             Command="{Binding DataContext.ChooseValueCommand, RelativeSource={RelativeSource AncestorType=Window}}"
                                             CommandParameter="{Binding Value}" />
@@ -200,8 +220,8 @@
                         <TextBlock Style="{StaticResource Eyebrow}" Text="HOW TO PLAY" />
                         <TextBlock TextWrapping="Wrap" Foreground="#CBD5E1" FontSize="13" LineHeight="19">
                             • Place on an empty point touching at least one square you own.<LineBreak />
-                            • Choose 1, 2 or 3, but not a value already on any square touching that point (your own tokens count).<LineBreak />
-                            • On a square, 3 beats 2, 2 beats 1, 1 beats 3. Any token beats a flag.<LineBreak />
+                            • Choose Rock, Paper or Scissors, but not one already on a touching square (your own tokens count).<LineBreak />
+                            • On a square, Scissors beats Paper, Paper beats Rock, and Rock beats Scissors. Any token beats a flag.<LineBreak />
                             • Placing beside a square with two regular tokens returns the one that beats your new token.<LineBreak />
                             • Own an opponent's flag square to win. If play stalls or every token is placed, most squares wins; ties share.<LineBreak />
                             • Hover a point to see why it is or isn't playable. Set any colour to a bot.

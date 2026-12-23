@@ -29,14 +29,28 @@ public sealed record PointItem(
     double CenterY,
     PointKind Kind,
     string Color,
-    string Label,
+    int Value,
     bool IsLegal,
     bool IsSelected,
     bool IsLastMove,
     string Hint);
 
 /// <summary>A strength button (1, 2 or 3) and whether it can be chosen for the selected intersection.</summary>
-public sealed record ValueOption(int Value, bool IsAvailable, bool IsChosen);
+public sealed record ValueOption(int Value, bool IsAvailable, bool IsChosen)
+{
+    public string Name => StrengthDisplay.Name(Value);
+}
+
+public static class StrengthDisplay
+{
+    public static string Name(int value) => value switch
+    {
+        1 => "Rock",
+        2 => "Paper",
+        3 => "Scissors",
+        _ => value.ToString(),
+    };
+}
 
 public sealed class SeatViewModel(int player) : ReactiveObject
 {

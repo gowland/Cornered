@@ -235,8 +235,8 @@ public sealed class GameViewModel : ReactiveObject, IDisposable
 
         var captured = result.Captured.Count == 0
             ? string.Empty
-            : "; returned " + string.Join(", ", result.Captured.Select(t => $"{Rules.PlayerNames[t.Player]} {t.Value}"));
-        Log($"{Rules.PlayerNames[player]} placed {move}{captured}.");
+            : "; returned " + string.Join(", ", result.Captured.Select(t => $"{Rules.PlayerNames[t.Player]} {StrengthDisplay.Name(t.Value)}"));
+        Log($"{Rules.PlayerNames[player]} placed {StrengthDisplay.Name(move.Value)} at ({move.X}, {move.Y}){captured}.");
         LogResult();
     }
 
@@ -390,15 +390,15 @@ public sealed class GameViewModel : ReactiveObject, IDisposable
         if (state.TokenAt(x, y) is { } token)
         {
             return token.IsFlag
-                ? new PointItem(index, x, y, cx, cy, PointKind.Flag, Palette.Colors[token.Player], "⚑", false, false, false,
+                ? new PointItem(index, x, y, cx, cy, PointKind.Flag, Palette.Colors[token.Player], 0, false, false, false,
                     $"{Rules.PlayerNames[token.Player]} flag (strength 0) at ({x}, {y})")
-                : new PointItem(index, x, y, cx, cy, PointKind.Regular, Palette.Colors[token.Player], token.Value.ToString(),
-                    false, false, isLast, $"{Rules.PlayerNames[token.Player]} {token.Value} at ({x}, {y})");
+                : new PointItem(index, x, y, cx, cy, PointKind.Regular, Palette.Colors[token.Player], token.Value,
+                    false, false, isLast, $"{Rules.PlayerNames[token.Player]} {StrengthDisplay.Name(token.Value)} at ({x}, {y})");
         }
 
         var legal = humanTurn ? Rules.LegalValuesAt(state, x, y, state.CurrentPlayer) : [];
         var hint = humanTurn ? ExplainEmptyPoint(state, x, y, legal) : $"({x}, {y})";
-        return new PointItem(index, x, y, cx, cy, PointKind.Empty, "Transparent", string.Empty, legal.Count > 0,
+        return new PointItem(index, x, y, cx, cy, PointKind.Empty, "Transparent", 0, legal.Count > 0,
             SelectedPoint == (x, y), false, hint);
     }
 
@@ -407,7 +407,7 @@ public sealed class GameViewModel : ReactiveObject, IDisposable
         var player = state.CurrentPlayer;
         if (legal.Count > 0)
         {
-            return $"({x}, {y}): can place {string.Join(", ", legal)}";
+            return $"({x}, {y}): can place {string.Join(", ", legal.Select(StrengthDisplay.Name))}";
         }
 
         if (state.Reserve(player) == 0)
@@ -417,7 +417,7 @@ public sealed class GameViewModel : ReactiveObject, IDisposable
 
         var owns = Rules.BorderingSquares(x, y).Any(s => Rules.OwnerOfSquare(state, s.X, s.Y) == player);
         return owns
-            ? $"({x}, {y}): 1, 2 and 3 are all already used on the surrounding squares (your own tokens count too)"
+            ? $"({x}, {y}): Rock, Paper and Scissors are all already used on the surrounding squares (your own tokens count too)"
             : $"({x}, {y}): {Rules.PlayerNames[player]} owns none of the surrounding squares";
     }
 }

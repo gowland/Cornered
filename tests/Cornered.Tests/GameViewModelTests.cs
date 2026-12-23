@@ -32,8 +32,11 @@ public class GameViewModelTests
         Assert.Equal(4, vm.Points.Count(p => p.Kind == PointKind.Flag));
     }
 
-    [Fact]
-    public void Human_selects_a_point_chooses_a_strength_and_places()
+    [Theory]
+    [InlineData(1, "Rock")]
+    [InlineData(2, "Paper")]
+    [InlineData(3, "Scissors")]
+    public void Human_selects_a_point_chooses_a_strength_and_places(int value, string name)
     {
         var (vm, _) = Create();
         var mover = vm.State.CurrentPlayer;
@@ -42,20 +45,25 @@ public class GameViewModelTests
         Run(vm.SelectPointCommand, target);
         Assert.Equal((target.X, target.Y), vm.SelectedPoint);
         Assert.Equal([true, true, true], vm.ValueOptions.Select(o => o.IsAvailable));
+        Assert.Equal([1, 2, 3], vm.ValueOptions.Select(o => o.Value));
+        Assert.Equal(["Rock", "Paper", "Scissors"], vm.ValueOptions.Select(o => o.Name));
         Assert.True(vm.Points.Single(p => p.Index == target.Index).IsSelected);
+        Assert.Contains("can place Rock, Paper, Scissors", vm.Points.Single(p => p.Index == target.Index).Hint);
 
-        Run(vm.ChooseValueCommand, 3);
+        Run(vm.ChooseValueCommand, value);
         Run<object?>(vm.PlaceCommand, null);
 
         var placed = vm.Points.Single(p => p.Index == target.Index);
         Assert.Equal(PointKind.Regular, placed.Kind);
-        Assert.Equal("3", placed.Label);
+        Assert.Equal(value, placed.Value);
+        Assert.Contains(name, placed.Hint);
+        Assert.Equal(value, vm.State.TokenAt(target.X, target.Y)?.Value);
         Assert.True(placed.IsLastMove);
         Assert.Null(vm.SelectedPoint);
         Assert.Equal(Rules.NextPlayer(mover), vm.State.CurrentPlayer);
         Assert.Equal(9, vm.Seat(mover).Reserve);
         Assert.Equal(4, vm.Seat(mover).Territory);
-        Assert.Contains("placed 3", vm.LogEntries[0]);
+        Assert.Contains($"placed {name}", vm.LogEntries[0]);
     }
 
     [Fact]
