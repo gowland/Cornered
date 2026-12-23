@@ -4,7 +4,7 @@ A four-player territory game with elements of Chinese Checkers, Rock Paper Sciss
 Windows. Built with WPF, [ReactiveUI](https://www.reactiveui.net/) and [DynamicData](https://github.com/reactivemarbles/DynamicData),
 plus trainable bot players.
 
-![Cornered board after Green's first move](docs/screenshot.png)
+![Cornered board showing rock, paper and scissors tokens](docs/screenshot.png)
 
 ## Rules in brief
 
@@ -12,10 +12,10 @@ The authoritative rules are in [`openspec/specs/game-rules/spec.md`](openspec/sp
 
 - An 8×8 board of squares; tokens go on the 81 intersections. Each player has a strength-0 flag fixed at their
   corner and 10 regular tokens.
-- Place on an empty intersection that touches a square you own, choosing strength 1, 2 or 3. You may not choose a
-  value already on any square touching that intersection, including your own tokens.
-- A square with one colour belongs to that colour. With two colours, 3 beats 2, 2 beats 1, 1 beats 3, and any
-  regular token beats a flag.
+- Place on an empty intersection that touches a square you own, choosing Rock (1), Paper (2), or Scissors (3).
+  You may not choose a value already on any square touching that intersection, including your own tokens.
+- A square with one colour belongs to that colour. With two colours, Scissors beats Paper, Paper beats Rock, and
+  Rock beats Scissors. Any regular token beats a flag.
 - Placing a third regular token on a square returns the existing token that beats the new one to its owner.
 - Own an opponent's flag square to win. If every token is placed, or all four players must pass in a row, the most
   squares wins; tied leaders share the win.
@@ -38,8 +38,8 @@ dotnet test
 dotnet run --project src/Cornered.Wpf
 ```
 
-Click a glowing intersection, pick a strength, then **Place token**. Hover any intersection to see why it is or
-isn't playable. Use the drop-down beside each colour to hand it to a bot.
+Click a glowing intersection, pick a Rock, Paper, or Scissors icon, then **Place token**. Hover an icon for its name
+or an intersection to see why it is or isn't playable. Use the drop-down beside each colour to hand it to a bot.
 
 ## How the UI uses ReactiveUI and DynamicData
 
